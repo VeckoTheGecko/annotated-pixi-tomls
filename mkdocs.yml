@@ -2,3 +2,12 @@ site_name: Annotated Pixi TOMLs
 site_url: https://VeckoTheGecko.github.io/annotated-pixi-tomls
 theme:
   name: material
+  features:
+    - navigation.sections
+
+nav:
+  - Home: index.md
+  - Examples:
+    - examples/basic-python-project.md
+    - examples/multi-environment.md
+    - examples/data-science.md
