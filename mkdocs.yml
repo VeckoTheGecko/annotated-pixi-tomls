@@ -1,1 +1,4 @@
-site_name: My Docs
+site_name: Annotated Pixi TOMLs
+site_url: https://VeckoTheGecko.github.io/annotated-pixi-tomls
+theme:
+  name: material
