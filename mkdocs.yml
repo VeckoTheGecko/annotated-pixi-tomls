@@ -1,11 +1,18 @@
 site_name: Annotated Pixi TOMLs
 site_url: https://VeckoTheGecko.github.io/annotated-pixi-tomls
+
+markdown_extensions:
+  - attr_list
+  - md_in_html
+  - pymdownx.superfences
+  
 theme:
   name: material
   features:
     - navigation.sections
     - navigation.instant
     - navigation.top
+    - content.code.annotate
     - content.code.copy
     - content.code.annotate
   palette:
