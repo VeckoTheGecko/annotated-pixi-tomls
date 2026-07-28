@@ -118,7 +118,7 @@ def insert_annotation_number(patch: TomlPatch, number: int) -> TomlPatch:
             lines[i] += f" # ({number})!"
             return "\n".join(lines)
     raise ValueError(
-        "None of the lines in the patch started with a '+'. Is this an actual patch?"
+        f"None of the lines in the patch started with a '+'. Is this an actual patch? Patch content:\n\n{patch}"
     )
 
 
