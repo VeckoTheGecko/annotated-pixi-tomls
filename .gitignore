@@ -3,6 +3,9 @@
 !.pixi/config.toml
 .claude
 
+*.pyc
+__pycache__
+
 # mkdocs
 site
 

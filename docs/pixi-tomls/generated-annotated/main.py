@@ -1,5 +1,6 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
+import re
 import textwrap
 from typing import Protocol
 from typing import Self
@@ -44,12 +45,19 @@ def apply_patch(content: str, patch: str) -> str:
     return "\n".join(whatthepatch.apply_diff(parsed, content))
 
 
+ANNOTATION_MARKER_RE = re.compile(r"# \(\d+\)!")
+
+
 def render_annotation(annotation: Annotation) -> str:
+    patch = "\n".join(
+        ANNOTATION_MARKER_RE.sub("", line).rstrip()
+        for line in annotation[1].splitlines()
+    )
     return annotation[2].format(
         cmd=" ".join(
             annotation[0]
         ),  # TODO(2) make sure that this renders/escapes properly
-        patch=annotation[1],
+        patch=patch,
     )
 
 
@@ -76,18 +84,8 @@ def render_toml_in_md(toml_patches: list[TomlPatch]) -> str:
 
 
 def render_md(pairs_raw: list[tuple[Annotation | None, TomlPatch]]) -> str:
-    # populate the patches with annotation markers
-    pairs: list[tuple[Annotation | None, TomlPatch]] = []
-    annotation_number = 1
-    for annotation, patch in pairs_raw:
-        if annotation is None:
-            pairs.append((annotation, patch))
-            continue
-        pairs.append((annotation, insert_annotation_number(patch, annotation_number)))
-        annotation_number += 1
-
-    annotations = [pair[0] for pair in pairs if pair[0] is not None]
-    patches = [pair[1] for pair in pairs]
+    annotations = [annotation for annotation, _ in pairs_raw if annotation is not None]
+    patches = [patch for _, patch in pairs_raw]
     ret = render_toml_in_md(patches)
     ret += "\n\n"
     return ret + render_annotations(annotations)
@@ -112,7 +110,7 @@ def insert_annotation_number(patch: TomlPatch, number: int) -> TomlPatch:
     """
     lines = patch.splitlines()
     for i in range(len(lines)):
-        if lines[i].startswith("+"):
+        if lines[i].startswith("+") and not lines[i].startswith("+++"):
             lines[i] += f" # ({number})!"
             return "\n".join(lines)
     raise ValueError(
@@ -124,9 +122,11 @@ class TomlModification(Protocol):
     def get_annotation_and_patch(
         self,
         cwd: Path,  # temporary Pixi workspace path (to run Pixi commands)
+        current_annotation: int,
     ) -> tuple[
         Annotation | None,  # adding an annotation is optional
         TomlPatch,  # patch is required
+        int, # current_annotation
     ]: ...
 
 
@@ -167,9 +167,9 @@ class BasicTomlPatch(TomlModification):
         self.patch = patch
 
     def get_annotation_and_patch(
-        self, cwd: Path
-    ) -> tuple[Annotation | None, TomlPatch]:
-        return None, self.patch
+        self, cwd: Path, current_annotation: int
+    ) -> tuple[Annotation | None, TomlPatch, int]:
+        return None, self.patch, current_annotation
 
     @classmethod
     def from_file(cls, path: Path) -> Self:
@@ -191,7 +191,7 @@ class PixiCommand(TomlModification):
         self._render_annotation = False
         return self
 
-    def get_annotation_and_patch(self, cwd: Path) -> tuple[Annotation, TomlPatch]:
+    def get_annotation_and_patch(self, cwd: Path, current_annotation: int) -> tuple[Annotation, TomlPatch, int]:
         pixi_toml = cwd / "pixi.toml"
         assert pixi_toml.exists(), (
             "pixi.toml file doesn't exist, is this a Pixi workspace?"
@@ -204,8 +204,15 @@ class PixiCommand(TomlModification):
         after = pixi_toml.read_text()
 
         patch = diff(before, after)
+
+        if self._render_annotation:
+            patch = insert_annotation_number(patch, current_annotation)
+            pixi_toml.write_text(apply_patch(before, patch))
+            breakpoint()
+            current_annotation += 1
+
         annotation = (self.cmd, patch, self.template)
-        return annotation, patch
+        return annotation, patch, current_annotation
 
 
 class AnnotatedPixiToml:
@@ -220,14 +227,16 @@ class AnnotatedPixiToml:
 
     def render_to_file(self, output_md: Path) -> None:
         pairs: list[tuple[Annotation | None, TomlPatch]] = []
+        current_annotation = 1
         with TemporaryDirectory() as tmp_dir:
-            tmp_dir = Path(tmp_dir)
+            folder = Path(tmp_dir)
             initial_content = self.start.get_toml_content()
-            (tmp_dir / "pixi.toml").write_text(initial_content)
+            (folder / "pixi.toml").write_text(initial_content)
             pairs.append((None, diff("", initial_content)))
 
             for step in self.then:
-                pairs.append(step.get_annotation_and_patch(cwd=tmp_dir))
+                anno, patch, current_annotation = step.get_annotation_and_patch(cwd=folder, current_annotation=current_annotation)
+                pairs.append((anno, patch))
 
         out = render_md(pairs)
         output_md.write_text(out)
@@ -260,4 +269,3 @@ if __name__ == "__main__":
     # ).render_to_file(SCRIPT_FOLDER / "output/more-complicated.md")
 
 
-breakpoint()

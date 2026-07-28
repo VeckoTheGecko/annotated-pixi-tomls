@@ -6,7 +6,7 @@ platforms = ["osx-arm64", "linux-64"]
 version = "0.1.0"
 
 [tasks]
-compute-pixi-tomls = {cmd = 'python docs/pixi-tomls/generated-annotated/main.py', outputs = ['docs/pixi-tomls/generated-annotated/output']}
+compute-pixi-tomls = {cmd = 'python docs/pixi-tomls/generated-annotated/main.py', outputs = ['docs/pixi-tomls/generated-annotated/output'], inputs = ['docs/pixi-tomls/generated-annotated/main.py']}
 docs-build = {cmd = 'mkdocs build', depends-on = ['compute-pixi-tomls']}
 docs = {cmd = 'mkdocs serve', depends-on = ['compute-pixi-tomls']}
 docs-gh-deploy = {cmd = "mkdocs gh-deploy --force", depends-on = ['compute-pixi-tomls']}
@@ -15,3 +15,6 @@ docs-gh-deploy = {cmd = "mkdocs gh-deploy --force", depends-on = ['compute-pixi-
 mkdocs-material = ">=9.7.7,<10"
 mypy = ">=2.3.0,<3"
 whatthepatch = ">=1.0.7,<2"
+
+[pypi-dependencies]
+types-whatthepatch = ">=1.0.2.20260519, <2"
