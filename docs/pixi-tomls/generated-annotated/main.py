@@ -248,6 +248,8 @@ class AnnotatedPixiToml:
                 pairs.append((anno, patch))
 
         out = render_md(pairs)
+        if not output_md.parent.exists():
+            output_md.parent.mkdir(parents=True)
         output_md.write_text(out)
 
 
