@@ -268,7 +268,7 @@ if __name__ == "__main__":
         PixiToml.init(),
         then=[
             PixiCommand(["pixi", "workspace", "name", "set", "geospatial-analysis"]),
-            PixiCommand(["pixi", "workspace", "platform", "add", "linux-64"]),
+            PixiCommand(["pixi", "workspace", "platform", "add", "linux-64", "osx-arm64"]),
             PixiCommand(
                 ["pixi", "add", "xarray", "python", "geopandas", "libnetcdf", "gdal"]
             ),
