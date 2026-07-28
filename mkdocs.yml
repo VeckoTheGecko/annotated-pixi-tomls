@@ -4,6 +4,7 @@ site_url: https://VeckoTheGecko.github.io/annotated-pixi-tomls
 markdown_extensions:
   - attr_list
   - md_in_html
+  - pymdownx.snippets
   - pymdownx.superfences
   
 theme:
@@ -31,7 +32,4 @@ theme:
 
 nav:
   - Home: index.md
-  - Examples:
-    - examples/basic-python-project.md
-    - examples/multi-environment.md
-    - examples/data-science.md
+  - Examples: examples.md

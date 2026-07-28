@@ -53,6 +53,10 @@ def render_annotation(annotation: Annotation) -> str:
         ANNOTATION_MARKER_RE.sub("", line).rstrip()
         for line in annotation[1].splitlines()
     )
+
+    # get relevant part of unified diff
+    patch = patch.split("+++")[1].strip()
+
     return annotation[2].format(
         cmd=" ".join(
             annotation[0]
@@ -208,7 +212,6 @@ class PixiCommand(TomlModification):
         if self._render_annotation:
             patch = insert_annotation_number(patch, current_annotation)
             pixi_toml.write_text(apply_patch(before, patch))
-            breakpoint()
             current_annotation += 1
 
         annotation = (self.cmd, patch, self.template)
@@ -220,7 +223,6 @@ class AnnotatedPixiToml:
 
     Used to illustrate which commands lead to which diffs in the TOML in a way that's easy to maintain.
     """
-
     def __init__(self, start: TomlInit, *, then: list[TomlModification]):
         self.start = start
         self.then = then
@@ -243,12 +245,23 @@ class AnnotatedPixiToml:
 
 
 if __name__ == "__main__":
+# --8<-- [start:example1]
     AnnotatedPixiToml(
         PixiToml.init(),
         then=[
             PixiCommand(["pixi", "add", "xarray"]),
         ],
-    ).render_to_file(SCRIPT_FOLDER / "output/xarray.md")
+    ).render_to_file(SCRIPT_FOLDER / "output/example1.md")
+# --8<-- [end:example1]
+
+
+# --8<-- [start:example2]
+    # We could use another example here!
+# --8<-- [end:example2]
+
+# --8<-- [start:example3]
+    # We could use another example here!
+# --8<-- [end:example3]
 
     # AnnotatedPixiToml(
     #     PixiToml.init(),
