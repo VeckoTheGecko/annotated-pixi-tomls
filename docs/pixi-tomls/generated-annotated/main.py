@@ -130,7 +130,7 @@ class TomlModification(Protocol):
     ) -> tuple[
         Annotation | None,  # adding an annotation is optional
         TomlPatch,  # patch is required
-        int, # current_annotation
+        int,  # current_annotation
     ]: ...
 
 
@@ -164,6 +164,7 @@ class PixiToml(TomlInit):
 class BasicTomlPatch(TomlModification):
     """The intention is to allow arbitrary diffs to also support adding comments
     to the TOML. Maybe that's just hard for marginal gain though."""
+
     def __init__(self, patch: TomlPatch):
         print(
             "BasicTomlPatch is is experimental and unlikely to work properly (due to the diff library being used, I don't know if its easy to define patches in a way that isn't sensative to line numbering etc.)"
@@ -178,6 +179,7 @@ class BasicTomlPatch(TomlModification):
     @classmethod
     def from_file(cls, path: Path) -> Self:
         return cls(path.read_text())
+
 
 class PixiCommand(TomlModification):
     def __init__(self, cmd: Command, template: str = DEFAULT_TEMPLATE):
@@ -195,7 +197,9 @@ class PixiCommand(TomlModification):
         self._render_annotation = False
         return self
 
-    def get_annotation_and_patch(self, cwd: Path, current_annotation: int) -> tuple[Annotation, TomlPatch, int]:
+    def get_annotation_and_patch(
+        self, cwd: Path, current_annotation: int
+    ) -> tuple[Annotation, TomlPatch, int]:
         pixi_toml = cwd / "pixi.toml"
         assert pixi_toml.exists(), (
             "pixi.toml file doesn't exist, is this a Pixi workspace?"
@@ -223,6 +227,7 @@ class AnnotatedPixiToml:
 
     Used to illustrate which commands lead to which diffs in the TOML in a way that's easy to maintain.
     """
+
     def __init__(self, start: TomlInit, *, then: list[TomlModification]):
         self.start = start
         self.then = then
@@ -237,7 +242,9 @@ class AnnotatedPixiToml:
             pairs.append((None, diff("", initial_content)))
 
             for step in self.then:
-                anno, patch, current_annotation = step.get_annotation_and_patch(cwd=folder, current_annotation=current_annotation)
+                anno, patch, current_annotation = step.get_annotation_and_patch(
+                    cwd=folder, current_annotation=current_annotation
+                )
                 pairs.append((anno, patch))
 
         out = render_md(pairs)
@@ -245,40 +252,31 @@ class AnnotatedPixiToml:
 
 
 if __name__ == "__main__":
-# --8<-- [start:example1]
+    # --8<-- [start:example1]
     AnnotatedPixiToml(
         PixiToml.init(),
         then=[
             PixiCommand(["pixi", "add", "xarray"]),
         ],
     ).render_to_file(SCRIPT_FOLDER / "output/example1.md")
-# --8<-- [end:example1]
+    # --8<-- [end:example1]
 
-
-# --8<-- [start:example2]
-    # We could use another example here!
+    # --8<-- [start:example2]
+    AnnotatedPixiToml(
+        PixiToml.init(),
+        then=[
+            PixiCommand(["pixi", "workspace", "name", "set", "geospatial-analysis"]),
+            PixiCommand(["pixi", "workspace", "platform", "add", "linux-64"]),
+            PixiCommand(
+                ["pixi", "add", "xarray", "python", "geopandas", "libnetcdf", "gdal"]
+            ),
+            PixiCommand(
+                ["pixi", "task", "add", "hello", 'echo "say hello to the world"']
+            ),
+        ],
+    ).render_to_file(SCRIPT_FOLDER / "output/example2.md")
 # --8<-- [end:example2]
 
 # --8<-- [start:example3]
-    # We could use another example here!
+# We could use another example here!
 # --8<-- [end:example3]
-
-    # AnnotatedPixiToml(
-    #     PixiToml.init(),
-    #     then=[
-    #         PixiCommand(
-    #             ["pixi", "add", "xarray", "pandas", "pytest"]
-    #         ).hide_annotation(),
-    #         PixiCommand(
-    #             ["pixi", "workspace", "platform", "add", "linux-64"],
-    #             template=(
-    #                 "We can really easily modify the template "
-    #                 "used to show the annotation! This allows "
-    #                 "us to prepend more info if we need to, "
-    #                 "or change the format entirely.\n\n" + DEFAULT_TEMPLATE
-    #             ),
-    #         ),
-    #     ],
-    # ).render_to_file(SCRIPT_FOLDER / "output/more-complicated.md")
-
-
