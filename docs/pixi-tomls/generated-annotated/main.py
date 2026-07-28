@@ -7,6 +7,7 @@ import sys
 import os
 import subprocess
 import difflib
+import whatthepatch
 
 SCRIPT_FOLDER = Path(__file__).parent
 DIFFER = difflib.Differ()
@@ -35,11 +36,19 @@ def diff(before: str, after: str):
     return "\n".join(difflib.unified_diff(before.splitlines(), after.splitlines()))
 
 
+def apply_patch(content: str, patch: str) -> str:
+    """Apply a unified diff patch (as produced by diff()) to content."""
+    if not patch.strip():
+        return content
+    [parsed] = whatthepatch.parse_patch(patch)
+    return "\n".join(whatthepatch.apply_diff(parsed, content))
+
+
 def render_annotation(annotation: Annotation) -> str:
     return annotation[2].format(
         cmd=" ".join(
             annotation[0]
-        ),  # TODO make sure that this renders/escapes properly
+        ),  # TODO(2) make sure that this renders/escapes properly
         patch=annotation[1],
     )
 
@@ -55,8 +64,13 @@ def render_annotations(annotations: list[Annotation]) -> str:
 
 
 def render_toml_in_md(toml_patches: list[TomlPatch]) -> str:
+    content = ""
+    for patch in toml_patches:
+        content = apply_patch(content, patch)
     ret = "```toml\n"
-    # TODO combine patches
+    ret += content
+    if content and not content.endswith("\n"):
+        ret += "\n"
     ret += "```"
     return ret
 
@@ -208,7 +222,9 @@ class AnnotatedPixiToml:
         pairs: list[tuple[Annotation | None, TomlPatch]] = []
         with TemporaryDirectory() as tmp_dir:
             tmp_dir = Path(tmp_dir)
-            (tmp_dir / "pixi.toml").write_text(self.start.get_toml_content())
+            initial_content = self.start.get_toml_content()
+            (tmp_dir / "pixi.toml").write_text(initial_content)
+            pairs.append((None, diff("", initial_content)))
 
             for step in self.then:
                 pairs.append(step.get_annotation_and_patch(cwd=tmp_dir))
