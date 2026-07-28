@@ -2,3 +2,9 @@
 .pixi/*
 !.pixi/config.toml
 .claude
+
+# mkdocs
+site
+
+# pixi toml generation
+docs/pixi-tomls/generated-annotated/output
