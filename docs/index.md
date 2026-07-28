@@ -12,5 +12,6 @@ See the [Examples](./examples.md)!
 
 
 Contributing to this project:
+
 - Updating/adding to the Examples - send a PR!
 - Suggesting edits to the script - open an issue
