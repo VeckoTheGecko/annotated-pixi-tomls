@@ -35,10 +35,11 @@ version = "0.1.0"
 annotated-pixi-tomls = {path = ".", editable=true}
 
 [tool.pixi.tasks]
-compute-pixi-tomls = {cmd = 'python docs/pixi-tomls/generated-annotated/main.py', outputs = ['docs/pixi-tomls/generated-annotated/output'], inputs = ['docs/pixi-tomls/generated-annotated/main.py']}
-docs-build = {cmd = 'mkdocs build', depends-on = ['compute-pixi-tomls']}
-docs = {cmd = 'mkdocs serve', depends-on = ['compute-pixi-tomls']}
-docs-gh-deploy = {cmd = "mkdocs gh-deploy --force", depends-on = ['compute-pixi-tomls']}
+compute-pixi-tomls = {cmd = 'python docs/pixi-tomls/generated-annotated/main.py', outputs = ['docs/pixi-tomls/generated-annotated/output'], inputs = ['docs/pixi-tomls/generated-annotated/main.py'], description="Generate annotated Pixi TOMLs for the website."}
+docs-build = {cmd = 'mkdocs build', depends-on = ['compute-pixi-tomls'], description="Build the documentation website"}
+docs = {cmd = 'mkdocs serve', depends-on = ['compute-pixi-tomls'], description="Build and serve the documentation website"}
+docs-gh-deploy = {cmd = "mkdocs gh-deploy --force", depends-on = ['compute-pixi-tomls'], description="Deploy the documentation website"}
+typing = {cmd = 'mypy src', description="Run mypy against the package source files."}
 
 [tool.pixi.environments]
 default = ['dev']
