@@ -252,33 +252,3 @@ class AnnotatedPixiToml:
             output_md.parent.mkdir(parents=True)
         output_md.write_text(out)
 
-
-if __name__ == "__main__":
-    # --8<-- [start:example1]
-    AnnotatedPixiToml(
-        PixiToml.init(),
-        then=[
-            PixiCommand(["pixi", "add", "xarray"]),
-        ],
-    ).render_to_file(SCRIPT_FOLDER / "output/example1.md")
-    # --8<-- [end:example1]
-
-    # --8<-- [start:example2]
-    AnnotatedPixiToml(
-        PixiToml.init(),
-        then=[
-            PixiCommand(["pixi", "workspace", "name", "set", "geospatial-analysis"]),
-            PixiCommand(["pixi", "workspace", "platform", "add", "linux-64", "osx-arm64"]),
-            PixiCommand(
-                ["pixi", "add", "xarray", "python", "geopandas", "libnetcdf", "gdal"]
-            ),
-            PixiCommand(
-                ["pixi", "task", "add", "hello", 'echo "say hello to the world"']
-            ),
-        ],
-    ).render_to_file(SCRIPT_FOLDER / "output/example2.md")
-# --8<-- [end:example2]
-
-# --8<-- [start:example3]
-# We could use another example here!
-# --8<-- [end:example3]
