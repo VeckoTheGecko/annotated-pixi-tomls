@@ -1,0 +1,25 @@
+[project]
+name = "annotated-pixi-tomls"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Vecko", email = "36369090+VeckoTheGecko@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "whatthepatch>=1.0.7",
+]
+
+[project.scripts]
+annotated-pixi-tomls = "annotated_pixi_tomls:main"
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mkdocs-material>=9.7.7",
+    "mypy>=2.3.0",
+]
